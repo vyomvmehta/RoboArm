@@ -39,8 +39,9 @@ second attempt.
 
 ## 3. M3 — self-tapping into printed pilots
 
-- [ ] **6 × M3 × 10 self-tapping** — 4 needed (D30, gripper): Fingers and Thumb onto the rack
-      stems (2, one per jaw — D30 replaced the old pair of M2 with a single M3), rack hold-downs
+- [ ] **6 × M3 × 10 self-tapping** — 4 needed (D30, gripper): the two jaw plates onto the rack
+      stems (2, one per jaw — D30 replaced the old pair of M2 with a single M3; D31 dropped the
+      thumb, so both jaws are now the same five-finger plate), rack hold-downs
       that double as the opening end stops (2). Pan or cheese head; a countersink will not seat.
       Note these go into Ø2.5 pilots in printed plastic, not into nuts.
 - [ ] **10 × M3 × 6** — 8 needed: servo bridge feet into the box floor (4), base MG996R tab

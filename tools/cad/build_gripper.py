@@ -4,7 +4,8 @@ Two-jaw parallel gripper: one pinion on the MG90S horn drives two identical rack
 opposite directions, so the jaws stay parallel and centred (CLAUDE.md 4.1, D17).
 
 Run with SolidWorks installed (it opens SolidWorks):   py tools/cad/build_gripper.py
-Output: SolidWorks Parts/Gripper/ (Body, Pinion, Rack, Fingers, Thumb, Cover + Gripper.SLDASM)
+Output: SolidWorks Parts/Gripper/ (Body, Pinion, Rack, Fingers, Cover + Gripper.SLDASM;
+        the Rack and the Fingers plate are each printed twice - the jaws are identical)
 
 World frame (all parts are modelled in place, so the assembly needs no mates):
   origin = servo shaft axis at the deck's top face (where the MG90S tabs sit)
@@ -85,9 +86,10 @@ HORN_ACCESS_D = 5.5              # screwdriver access to the horn's own centre s
 HORN_PILOT_R = 6.0               # first horn holes (measured)
 HORN_PILOT_D = 1.6               # small self-tapping screws up through the horn into the pinion
 
-# ---- Flat straight fingers (D21, Nov 15-16, team): a hand's four fingers on rack A and a thumb
-# on rack B, but FLAT and STRAIGHT (no tilt, no curl): every finger's face is in one plane, the
-# two faces stay parallel at any opening, so the whole face grips and the opening is linear in
+# ---- Flat straight fingers (D21, Nov 15-16, team; D31 2026-12-23): FIVE fingers on each rack,
+# the same plate printed twice. FLAT and STRAIGHT (no tilt, no curl): every finger's face is in
+# one plane, the two faces stay parallel at any opening, so the whole face grips and the opening
+# is linear in
 # servo angle. Each rack carries a STEM that rises through the cover's slot; the finger plate
 # screws onto it from above with 2x M2, a tongue in a pocket takes the twist. The gear and racks
 # live INSIDE a cover (Gripper Cover; Arm Human uses its own Palm Cover).
@@ -97,9 +99,15 @@ JAW_T = 3.0                            # plate thickness (X); the grip face is a
 JAW_Y = 20.0                           # fingers span y -20..20: the whole deck width
 JAW_Z = (25.0, 65.0)                   # face from z 25 to the longest fingertip (grasp mid-face, l3 84)
 BAND_Z = 33.0                          # solid "palm" band; the fingers are separate above it
-FINGERS = [  # (y0, y1, tip z): index, middle, ring, little; 1.5 mm gaps
-    (10.75, 20.0, 61.0), (0.75, 9.25, 65.0), (-9.25, -0.75, 63.0), (-20.0, -10.75, 57.0)]
-THUMB = (-7.0, 7.0, 58.0)              # one wide, flat thumb opposite the fingers
+# D31: five equal fingers per jaw, both jaws the same plate. 5 x 6.8 + 4 x 1.5 gaps = the 40 mm
+# span, and the set is symmetric about y = 0 - so the 180 deg turn that makes jaw B lands every
+# finger exactly opposite its twin, tip height included. The old 4 + thumb layout only ever
+# gripped where the 14 mm thumb overlapped the fingers: 12.5 mm of the 40 mm jaw. This is 34.
+FINGER_W, FINGER_GAP = 6.8, 1.5         # 5 x 6.8 + 4 x 1.5 = 40.0, the full jaw span
+FINGER_TIPS = (60.0, 63.0, 65.0, 63.0, 60.0)      # a symmetric arch, centre finger longest
+FINGERS = [(round(y, 3), round(y + FINGER_W, 3), zt)          # (y0, y1, tip z), -y outwards
+           for y, zt in ((-JAW_Y + k * (FINGER_W + FINGER_GAP), t)
+                         for k, t in enumerate(FINGER_TIPS))]
 TIP_CHAMFER = 2.0
 FOOT_T = 3.0                           # the plate's foot on top of the stem
 STEM_X = (-5.0, 8.0)                   # stem, relative to x_e: 5 mm over the rack, 8 mm past its end
@@ -114,17 +122,11 @@ JAW_SCREWS = (4.0,)                    # ONE M3, x relative to x_e (mid-stem in 
                                        # tongue in its pocket still takes the twist.
 TONGUE_Z = 22.0                        # the plate's tongue reaches down into the stem to here
 GROOVE_W, GROOVE_D, GROOVE_PITCH = 1.0, 0.8, 2.5   # horizontal grip grooves on the face
-# Ribs (D30). Each finger and the thumb is a 3 mm plate standing up to 40 mm out of the band, so
-# it is weak in bending about Y - exactly the direction the grip reaction pushes it. The rib sits
-# on the BACK face (the grip face stays flat and grooved) and stops short of the tip, so the
-# fingertip stays slim and no mass is added where the wrist torque budget feels it most.
-RIB_T = 2.0                            # how far the rib stands proud of the back face
-RIB_W, RIB_W_THUMB = 3.0, 4.0          # rib width (fingers are 8.5-9.25 wide, the thumb 14.0)
-RIB_TIP_GAP = 6.0                      # rib stops this far below each fingertip
-# The rack's stem is the other weak link: it carries the whole finger as a cantilever out of the
-# rack's back strip. A fin on the ledge that STEM_IN leaves bridges that root in the x-z plane,
-# which is the plane the grip reaction bends it in.
-STEM_FIN_L, STEM_FIN_H = 5.0, 2.0      # fin: length back over the rack, height above the rack top
+# D30's back ribs and stem fin are GONE (D31). The rib was there for the thumb, which carried all
+# four fingers' reaction on one plate (10.5 MPa, 0.49 mm at the tip). With five fingers a side the
+# load splits five ways: 1.77 N each, and the narrower 6.8 mm section cancels it exactly, so peak
+# finger stress is 5.5 MPa either way - a tenth of PLA. The stem root was never close: 1.4 MPa.
+# Equal-length twins also deflect equally, so the two faces stay parallel without any stiffening.
 COVER_POSTS = ((30.0, 0.0), (-30.0, 0.0))          # the cover's lid screws onto these posts
 COVER_LID_Z = 22.6                     # underside of the lid. D30 first raised this to 23.2 to
                                        # clear the taller M3 hold-down head, but Arm Human's Palm
@@ -452,20 +454,17 @@ def build_rack(sw, top):
     # on the 1.5 mm ledge STEM_IN leaves. Drawn in x-z on the Top Plane and extruded across that
     # ledge, so it stiffens the stem in the plane the grip reaction bends it in. It stops below
     # the cover lid, and stays outside the lid's slot, so neither has to change for it.
-    j.side_boss(top, [(x_e, Z_R1), (x_e, Z_R1 + STEM_FIN_H), (x_e - STEM_FIN_L, Z_R1)],
-                STEM_Y[0] - STEM_IN, STEM_Y[0])
     return j.finish()
 
 
-def build_finger(sw, top, right, thumb: bool):
-    """Flat straight fingers (rack A) or thumb (rack B), modelled for rack A at x_e = X_E0 (the
-    thumb part is then turned 180 deg like its rack). Grip face at x = x_e - 3, grooved; a solid
+def build_finger(sw, top, right):
+    """The five-finger jaw plate, modelled for rack A at x_e = X_E0; jaw B is the SAME part turned
+    180 deg like its rack, so one file is printed twice. Grip face at x = x_e - 3, grooved; a solid
     band up to BAND_Z joins the fingers and reaches the stem; a foot on the stem, a tongue into it."""
     x_e = X_E0
-    j = Part(sw, "Gripper Thumb" if thumb else "Gripper Fingers")
-    fingers = [THUMB] if thumb else FINGERS
-    y_lo = THUMB[0] if thumb else -JAW_Y
-    j.boss(lambda s: s.rect(x_e - JAW_T, y_lo, x_e, JAW_Y), JAW_Z[0], BAND_Z - JAW_Z[0])
+    j = Part(sw, "Gripper Fingers")
+    fingers = FINGERS
+    j.boss(lambda s: s.rect(x_e - JAW_T, -JAW_Y, x_e, JAW_Y), JAW_Z[0], BAND_Z - JAW_Z[0])
     top_z = max(f[2] for f in fingers)
     j.boss(lambda s: [s.rect(x_e - JAW_T, y0, x_e, y1) for y0, y1, _ in fingers], BAND_Z - 0.5,
            top_z - BAND_Z + 0.5)
@@ -473,13 +472,6 @@ def build_finger(sw, top, right, thumb: bool):
     j.boss(lambda s: s.rect(x_e - JAW_T, STEM_Y[0] + 0.3, x_e, STEM_Y[1] - 0.3), TONGUE_Z,
            JAW_Z[0] - TONGUE_Z)
     j.cut(lambda s: [s.circle(x_e + dx, JAW_SCREW_Y, M3_CLEAR) for dx in JAW_SCREWS])
-    # Back ribs (D30), one per finger: from just inside the band up to RIB_TIP_GAP below that
-    # finger's own tip, so each is its own extrusion. They start above the foot (z 25..28), so
-    # the rib over the stem does not touch it.
-    for y0, y1, zt in fingers:
-        yc, rw = (y0 + y1) / 2, RIB_W_THUMB if thumb else RIB_W
-        j.boss(lambda s, a=yc - rw / 2, b=yc + rw / 2: s.rect(x_e, a, x_e + RIB_T, b),
-               BAND_Z - 0.5, (zt - RIB_TIP_GAP) - (BAND_Z - 0.5))
     # Grip grooves across the face (Top Plane = model x, z; through all along y)
     face = x_e - JAW_T
     n = int((top_z - JAW_Z[0] - 7.0) / GROOVE_PITCH)
@@ -493,8 +485,6 @@ def build_finger(sw, top, right, thumb: bool):
     for y0, y1, zt in fingers:
         cuts.append(("poly", [(y0 - 0.7, zt - c - 0.7), (y0 - 0.7, zt + 1), (y0 + c + 1, zt + 1)]))
         cuts.append(("poly", [(y1 + 0.7, zt - c - 0.7), (y1 - c - 1, zt + 1), (y1 + 0.7, zt + 1)]))
-    if thumb:                            # soften the band's outer top corner beside the thumb
-        cuts.append(("poly", [(JAW_Y + 1, BAND_Z - 5), (JAW_Y + 1, BAND_Z + 1), (JAW_Y - 5, BAND_Z + 1)]))
     j.side_cut(right, cuts)
     return j.finish()
 
@@ -558,13 +548,13 @@ def jaw_poses(x_e):
 
 
 def build_assembly(sw, parts, path=None, extras=()):
-    """Body, pinion, 2 racks, fingers + thumb (+ `extras`: fixed parts, e.g. covers), driven
+    """Body, pinion, 2 racks, 2 finger plates (+ `extras`: fixed parts, e.g. covers), driven
     through the whole opening range; interference-checked at each step; saved fully open."""
     for p_ in parts.values():
         if not sw.GetOpenDocumentByName(str(p_)):
             sw.OpenDoc(str(p_), 1)
     doc = sw.NewDocument(sw.GetUserPreferenceStringValue(9), 0, 0, 0)
-    order = ["body", "pinion", "rack", "rack", "fingers", "thumb", *extras]
+    order = ["body", "pinion", "rack", "rack", "fingers", "fingers", *extras]
     comps = [doc.AddComponent5(str(parts[k]), 0, "", False, "", 0, 0, 0) for k in order]
     if any(c is None for c in comps):
         raise RuntimeError("a component failed to insert")
@@ -584,7 +574,7 @@ def build_assembly(sw, parts, path=None, extras=()):
     def set_opening(x_e):
         jp = jaw_poses(x_e)
         put(comps[1], *jp["pinion"])
-        for k in (2, 4):                     # rack A + fingers, rack B + thumb (turned 180 deg)
+        for k in (2, 4):                     # rack A + plate A, rack B + plate B (turned 180 deg)
             put(comps[k], *jp["A"])
             put(comps[k + 1], *jp["B"])
         for k in [0] + list(range(6, len(comps))):
@@ -624,8 +614,7 @@ def build_all(sw, cover=True):
     top, right = probe_plane(sw, "Top Plane"), probe_plane(sw, "Right Plane")
     built = {}
     steps = [("pinion", lambda: build_pinion(sw)), ("rack", lambda: build_rack(sw, top)),
-             ("fingers", lambda: build_finger(sw, top, right, thumb=False)),
-             ("thumb", lambda: build_finger(sw, top, right, thumb=True)),
+             ("fingers", lambda: build_finger(sw, top, right)),
              ("body", lambda: build_body(sw))]
     if cover:
         steps.append(("cover", lambda: build_cover(sw)))
@@ -636,20 +625,38 @@ def build_all(sw, cover=True):
     return built
 
 
+def close_ours(sw):
+    """Close every open copy of a gripper part, in ANY folder, and any assembly holding one.
+
+    SolidWorks will not keep two documents of the same name open at once, so an assembly opened
+    from Full Assembly/ or Arm Human/ silently resolves "Gripper Pinion" onto a Gripper/ copy
+    that is already open - and then that copy cannot be saved over. Matching on the file NAME
+    rather than the full path is what actually frees the files; assemblies go first, because a
+    part held by an open assembly will not close.
+    """
+    names = {f"{n}.sldprt" for n in
+             ("Gripper Body", "Gripper Pinion", "Gripper Rack", "Gripper Fingers",
+              "Gripper Thumb", "Gripper Jaw", "Gripper Cover")}   # Thumb: deleted by D31, but an
+    names |= {"gripper.sldasm", "hand.sldasm"}                     # open copy still locks the name
+    asms, parts = [], []
+    d = sw.GetFirstDocument
+    while d:
+        path = (d.GetPathName or "").lower()
+        base = path.rsplit("\\", 1)[-1]
+        if base in names or (not path and d.GetTitle.startswith(("_probe", "Part"))):
+            (asms if path.endswith(".sldasm") else parts).append(d.GetTitle)
+        elif path.endswith(".sldasm") and str(OUT).lower() in path:
+            asms.append(d.GetTitle)            # holds our parts as references
+        d = d.GetNext
+    for t in asms + parts:                     # assemblies first: they pin the parts open
+        sw.CloseDoc(t)
+    return asms + parts
+
+
 def main():
     sw = w.Dispatch("SldWorks.Application")
     sw.Visible = True
-    names = ("Gripper Body", "Gripper Pinion", "Gripper Rack", "Gripper Fingers",
-             "Gripper Thumb", "Gripper Jaw", "Gripper Cover")
-    ours = {str(f / f"{n}.SLDPRT").lower() for n in names for f in (OUT, GRIPPER_DIR)}
-    ours |= {str(f / "Gripper.SLDASM").lower() for f in (OUT, GRIPPER_DIR)}
-    d, titles = sw.GetFirstDocument, []
-    while d:                                   # close only OUR files, never other open work
-        if (d.GetPathName or "").lower() in ours:
-            titles.append(d.GetTitle)
-        d = d.GetNext
-    for t in titles:
-        sw.CloseDoc(t)
+    close_ours(sw)
     built = build_all(sw)
     asm, results = build_assembly(sw, built, extras=("cover",))
     for opening, found in results:

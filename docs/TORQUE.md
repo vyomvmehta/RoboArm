@@ -63,7 +63,9 @@ Dynamic: with the 45 °/s speed limit the extra inertia adds well under 0.2 kg·
 
 ## Human arm (D21) with the flat jaws, added 2026-11-15
 
-Same script (`py tools/cad/torque_encased.py "Arm Human"`), l3 84. The covers are the two skins, the wrist cuff and the palm cover; the flat fingers + thumb and the rounded wrist bracket + cap are counted as PLA parts.
+Same script (`py tools/cad/torque_encased.py "Arm Human"`), l3 84. The covers are the two skins, the wrist cuff and the palm cover; the flat jaw plates and the rounded wrist bracket + cap are counted as PLA parts.
+
+These figures predate D31 (thumb out, five fingers a side, ribs off), which moved the whole arm from 1570.49 g to 1571.71 g - about +1.2 g at the hand, under 0.1 kg·cm at the shoulder. Not re-run.
 
 | | Moving mass | Shoulder (MG996R) | Elbow (MG996R) | Wrist (MG90S) |
 | --- | ---: | ---: | ---: | ---: |
