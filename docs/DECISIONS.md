@@ -636,9 +636,29 @@ leaves, bridging the stem's root to the rack's top face in the x-z plane, which 
 grip reaction bends the stem in. It sits under the cover lid and outside the lid's slot, so
 neither had to change for it.
 
-**One knock-on.** An M3 hold-down head stands about 0.7 mm taller than the M2 it replaces, so the
-cover lid's underside moved 22.6 -> 23.2. The lid top is then 24.6, still clear of the fingers at
-25.0 - 0.4 mm, which is tight and worth a look on the first print.
+**The knock-on, and the mistake it caught.** An M3 hold-down head stands about 0.7 mm taller than
+the M2 it replaces, and the old lid at 22.6 left it only 0.1 mm. The first attempt raised the lid
+to 23.2 - which broke the build. Arm Human's Palm Cover is cut off at the lid's top face
+(`build_arm_human.py` line 249) and its own top section is at 24.4, so 23.2 + 1.2 made that cut
+degenerate and the Palm Cover failed to build outright. COVER_LID_Z is shared by the Gripper
+Cover, the Palm Cover and the Wrist Cuff, so it is the wrong thing to move. The head is recessed
+into the rack instead: a 5.8 x 1.0 counterbore along the hold-down slot drops it to about 21.5,
+which is 1.1 mm under the lid where the M2 had 0.1, and leaves every part built on COVER_LID_Z
+untouched.
+
+**Found while checking it: the Full Assembly's gripper had been suppressed.** All six components
+(body, pinion, both racks, fingers, thumb) were switched off in Full Assembly.SLDASM, which is why
+the arm had always rendered ending in a blank palm and why no interference check had ever covered
+the hand. They are resolved now. Two cautions for anyone doing this again: a suppressed component
+reports the path it was last saved with, not the file it would load (ours reported Full Assembly/
+while resolving to Arm Human/), and selection only applies to the ACTIVE document, so
+`EditUnsuppress2` silently does nothing unless `ActivateDoc3` was called first.
+
+**Verified after the fix.** `build_gripper.py` on its own: 0 interferences at all six openings.
+`build_arm_human.py --hand` (gripper + Wrist Cuff + Palm Cover -> Hand.SLDASM): 0 at all six.
+Full Assembly with the hand resolved: 17 interferences, none of them involving the hand - all 17
+are pre-existing base problems, led by Base box vs Enclosure at 265 cm3, which is the stand-in box
+and the real printed box occupying the same space. That duplicate is not D30's and is still open.
 
 **Not verified by print.** Nothing here has been printed or fitted; it is a source change checked
 against the numbers and SolidWorks' own interference check. The pinion, both racks, both jaw

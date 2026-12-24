@@ -74,6 +74,8 @@ RAIL_W = 2.6                     # thin rail; a round boss carries the hold-down
 BOSS_D = 7.0                     # was 5.5 for M2; an M3 head needs the extra bearing (D30)
 SCREW_X = 8.0                    # rack hold-down screws at (-8, +y) and (+8, -y)
 HOLD_SLOT_HW = 1.8               # half-width of the rack's hold-down slot: M3 shank + 0.3
+HOLD_CBORE_D = 5.8               # counterbore for the M3 head (5.5) along the slot, D30
+HOLD_CBORE_DEEP = 1.0            # sinks the head to ~21.5, clear of the lid at 22.6
 
 # MG90S horn, measured by Vyom 2026-11-10: hub OD 7.0 (sticks up 3.5 above the arm), arm 2.0
 # thick at the tips, holes Ø2.0 at r = 6 and r = 17. The arms get TRIMMED to ~8.5 mm radius
@@ -124,10 +126,13 @@ RIB_TIP_GAP = 6.0                      # rib stops this far below each fingertip
 # which is the plane the grip reaction bends it in.
 STEM_FIN_L, STEM_FIN_H = 5.0, 2.0      # fin: length back over the rack, height above the rack top
 COVER_POSTS = ((30.0, 0.0), (-30.0, 0.0))          # the cover's lid screws onto these posts
-COVER_LID_Z = 23.2                     # underside of the lid. Was 22.6 for M2 hold-down heads
-                                       # (~22.1 at the top); an M3 head on the rack's top face at
-                                       # 20.5 reaches ~22.5, so the lid moved up 0.6 (D30). Lid top
-                                       # is then 24.6, still clear of the fingers at 25.0.
+COVER_LID_Z = 22.6                     # underside of the lid. D30 first raised this to 23.2 to
+                                       # clear the taller M3 hold-down head, but Arm Human's Palm
+                                       # Cover is cut off at LID top and its own top section is
+                                       # 24.4, so 23.2 + 1.2 made that cut degenerate and the Palm
+                                       # Cover failed to build. The head is recessed into the rack
+                                       # instead (HOLD_CBORE), which leaves this and every part
+                                       # built on it - Gripper Cover, Palm Cover, Wrist Cuff - alone.
 COVER_LID_T = 1.4
 COVER_OUT = (40.0, 24.0, 8.0)          # Gripper Cover: half-x, half-y, corner radius (outside)
 COVER_WALL = 1.6
@@ -438,6 +443,11 @@ def build_rack(sw, top):
     s_lo, s_hi = -SCREW_X + (x_e - X_OPEN), -SCREW_X + (x_e - X_CLOSED)
     j.cut(lambda s: s.rect(s_lo, Y_SCREW - HOLD_SLOT_HW, s_hi, Y_SCREW + HOLD_SLOT_HW))
     j.cut(lambda s: (s.circle(s_lo, Y_SCREW, M3_CLEAR), s.circle(s_hi, Y_SCREW, M3_CLEAR)))
+    # Recess the M3 head along the slot so it stays under the cover lid (D30). An M2 head cleared
+    # 22.6 with 0.1 mm to spare; an M3 head does not, and raising the lid breaks the Palm Cover.
+    cb = HOLD_CBORE_D / 2          # one rect, square ends: overlapping outlines fail the cut
+    j.cut(lambda s: s.rect(s_lo - cb, Y_SCREW - cb, s_hi + cb, Y_SCREW + cb),
+          Z_R1 - HOLD_CBORE_DEEP, HOLD_CBORE_DEEP + 0.1)
     # Root fin (D30): fills the corner between the stem's inner face and the rack's top face,
     # on the 1.5 mm ledge STEM_IN leaves. Drawn in x-z on the Top Plane and extruded across that
     # ledge, so it stiffens the stem in the plane the grip reaction bends it in. It stops below
