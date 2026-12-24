@@ -25,10 +25,14 @@ import win32com.client as w
 OUT = Path(__file__).resolve().parents[2] / "SolidWorks Parts"
 GRIPPER_DIR = OUT / "Gripper"              # one folder per assembly (Nov 12)
 
-# Gear (D17): module 1.5 prints cleanly on a 0.4 mm nozzle; 16 teeth -> 24 mm pitch dia.
+# Gear (D17, revised D30 2026-12-23): module 1.25, 16 teeth -> 20 mm pitch dia.
+# D30 moved the rack's fasteners from M2 to M3. An M3 needs more meat behind the tooth roots
+# than an M2, and the only way to find it without making the gripper wider was to take 2 mm off
+# the pitch radius (12.0 -> 10.0), which RACK_BACK below then spends on the rack's back strip.
+# Module 1.25 is the base turntable's module, so it is already proven on a 0.4 mm nozzle.
 # The tooth count MUST be even: the second jaw is the same part turned 180 deg, so 180 deg
 # has to be a whole number of teeth (15 teeth collided in the interference check).
-M = 1.5
+M = 1.25
 Z_TEETH = 16
 PA = math.radians(20)            # pressure angle
 BACKLASH = 0.10                  # mm taken off EACH tooth's thickness (printing slop)
@@ -37,14 +41,16 @@ RB = R * math.cos(PA)            # base circle
 RA = R + M                       # pinion tip
 RF = R - 1.25 * M                # pinion root
 P = math.pi * M                  # circular pitch 4.712
-RACK_ADD = 1.25                  # rack addendum, shortened from 1.5 to avoid undercut
+RACK_ADD = 1.05                  # rack addendum, 0.84 x M (as 1.25/1.5 was) to avoid undercut
 RACK_DED = 1.25 * M              # rack dedendum
 CENTRE_GAP = 0.10                # extra pinion-to-rack distance (printing slop)
 
 # Travel: opening 0..40 mm (config/arm.yaml gripper.open_mm) -> 20 mm per jaw.
 OPEN_MAX = 40.0
 RACK_LEN = 36.0
-RACK_BACK = 6.0                  # rack body thickness behind the tooth roots
+RACK_BACK = 8.5                  # rack body thickness behind the tooth roots. 6.0 left the stem
+                                 # 4.5 wide: an M3 clearance hole there would leave 0.5 mm walls
+                                 # (D30). 8.5 makes the stem 7.0 wide -> 1.8 mm walls.
 
 # Heights (Z). ESTIMATES until the MG90S horn is measured: shaft tip ~12.5 above the
 # tab underside (28.5 - 16.0), horn hub ~1.5 on top of that.
@@ -58,14 +64,16 @@ Z_R1 = Z_R0 + RACK_W
 # shaft 5.6 from one end + half the gap, tab holes 27.5 apart.
 SERVO_W, SERVO_L, SHAFT_FROM_END = 12.0, 22.9, 5.65
 TAB_PITCH = 27.5
-M2_PILOT = 1.8                   # self-tapping M2 into plastic (D15)
+M2_PILOT = 1.8                   # self-tapping M2 into plastic (D15); servo tabs and horn only
+M3_PILOT = 2.5                   # self-tapping M3 into plastic (HARDWARE.md; the base's pilots are r 1.25)
 M3_CLEAR, M3_NUT_AF, M3_NUT_DEPTH = 3.45, 5.6, 4.2   # D15: depth = nut 3.87 + 0.3 (2.6 was the TEST depth; nuts stuck up)
 
 DECK_T = 2.5
 DECK_X = (-35.0, 35.0)
 RAIL_W = 2.6                     # thin rail; a round boss carries the hold-down screw
-BOSS_D = 5.5
+BOSS_D = 7.0                     # was 5.5 for M2; an M3 head needs the extra bearing (D30)
 SCREW_X = 8.0                    # rack hold-down screws at (-8, +y) and (+8, -y)
+HOLD_SLOT_HW = 1.8               # half-width of the rack's hold-down slot: M3 shank + 0.3
 
 # MG90S horn, measured by Vyom 2026-11-10: hub OD 7.0 (sticks up 3.5 above the arm), arm 2.0
 # thick at the tips, holes Ø2.0 at r = 6 and r = 17. The arms get TRIMMED to ~8.5 mm radius
@@ -96,11 +104,30 @@ STEM_X = (-5.0, 8.0)                   # stem, relative to x_e: 5 mm over the ra
 STEM_IN = 1.5                          # stem starts 1.5 in from the tooth roots: the cover's slot
                                        # then stays 1 mm clear of the teeth (no gear in sight)
 STEM_Z0 = 14.0                         # past the rack's end the stem rides 0.5 above the rail
-JAW_SCREWS = (2.0, 5.5)                # the 2 M2, x relative to x_e (mid-stem in y)
+JAW_SCREWS = (4.0,)                    # ONE M3, x relative to x_e (mid-stem in y). D30: the old
+                                       # pair sat 3.5 mm apart, so two M3 clearance holes (3.45)
+                                       # would have merged into a slot, and moving them apart ran
+                                       # the cover's lid slot off the end of the cover. One M3 has
+                                       # 5.03 mm2 of stress area against 3.14 for two M2, and the
+                                       # tongue in its pocket still takes the twist.
 TONGUE_Z = 22.0                        # the plate's tongue reaches down into the stem to here
 GROOVE_W, GROOVE_D, GROOVE_PITCH = 1.0, 0.8, 2.5   # horizontal grip grooves on the face
+# Ribs (D30). Each finger and the thumb is a 3 mm plate standing up to 40 mm out of the band, so
+# it is weak in bending about Y - exactly the direction the grip reaction pushes it. The rib sits
+# on the BACK face (the grip face stays flat and grooved) and stops short of the tip, so the
+# fingertip stays slim and no mass is added where the wrist torque budget feels it most.
+RIB_T = 2.0                            # how far the rib stands proud of the back face
+RIB_W, RIB_W_THUMB = 3.0, 4.0          # rib width (fingers are 8.5-9.25 wide, the thumb 14.0)
+RIB_TIP_GAP = 6.0                      # rib stops this far below each fingertip
+# The rack's stem is the other weak link: it carries the whole finger as a cantilever out of the
+# rack's back strip. A fin on the ledge that STEM_IN leaves bridges that root in the x-z plane,
+# which is the plane the grip reaction bends it in.
+STEM_FIN_L, STEM_FIN_H = 5.0, 2.0      # fin: length back over the rack, height above the rack top
 COVER_POSTS = ((30.0, 0.0), (-30.0, 0.0))          # the cover's lid screws onto these posts
-COVER_LID_Z = 22.6                     # underside of the lid (rack hold-down screw heads top ~22.1)
+COVER_LID_Z = 23.2                     # underside of the lid. Was 22.6 for M2 hold-down heads
+                                       # (~22.1 at the top); an M3 head on the rack's top face at
+                                       # 20.5 reaches ~22.5, so the lid moved up 0.6 (D30). Lid top
+                                       # is then 24.6, still clear of the fingers at 25.0.
 COVER_LID_T = 1.4
 COVER_OUT = (40.0, 24.0, 8.0)          # Gripper Cover: half-x, half-y, corner radius (outside)
 COVER_WALL = 1.6
@@ -393,7 +420,7 @@ def build_pinion(sw):
     return p.finish()
 
 
-def build_rack(sw):
+def build_rack(sw, top):
     """Rack + stem (modelled at x_e = X_E0). Rack B is the same part turned 180 deg about Z."""
     x_e = X_E0
     j = Part(sw, "Gripper Rack")
@@ -404,13 +431,19 @@ def build_rack(sw):
     # Pocket for the jaw's tongue (0.15 clearance) and the pilots for the jaw's 2 M2
     j.cut(lambda s: s.rect(x_e - JAW_T - 0.15, STEM_Y[0] + 0.15, x_e + 0.15, STEM_Y[1] - 0.15),
           TONGUE_Z - 0.3, JAW_Z[0] - TONGUE_Z + 0.4)
-    j.cut(lambda s: [s.circle(x_e + dx, JAW_SCREW_Y, M2_PILOT) for dx in JAW_SCREWS],
+    j.cut(lambda s: [s.circle(x_e + dx, JAW_SCREW_Y, M3_PILOT) for dx in JAW_SCREWS],
           JAW_Z[0] - 9.0, 9.1)
     # Hold-down slot: the body's screw at x = -SCREW_X, seen from this rack over its travel
     # X_CLOSED..X_OPEN. The slot ends are also the END STOPS (2 and 40 mm opening).
     s_lo, s_hi = -SCREW_X + (x_e - X_OPEN), -SCREW_X + (x_e - X_CLOSED)
-    j.cut(lambda s: s.rect(s_lo, Y_SCREW - 1.2, s_hi, Y_SCREW + 1.2))
-    j.cut(lambda s: (s.circle(s_lo, Y_SCREW, 2.4), s.circle(s_hi, Y_SCREW, 2.4)))
+    j.cut(lambda s: s.rect(s_lo, Y_SCREW - HOLD_SLOT_HW, s_hi, Y_SCREW + HOLD_SLOT_HW))
+    j.cut(lambda s: (s.circle(s_lo, Y_SCREW, M3_CLEAR), s.circle(s_hi, Y_SCREW, M3_CLEAR)))
+    # Root fin (D30): fills the corner between the stem's inner face and the rack's top face,
+    # on the 1.5 mm ledge STEM_IN leaves. Drawn in x-z on the Top Plane and extruded across that
+    # ledge, so it stiffens the stem in the plane the grip reaction bends it in. It stops below
+    # the cover lid, and stays outside the lid's slot, so neither has to change for it.
+    j.side_boss(top, [(x_e, Z_R1), (x_e, Z_R1 + STEM_FIN_H), (x_e - STEM_FIN_L, Z_R1)],
+                STEM_Y[0] - STEM_IN, STEM_Y[0])
     return j.finish()
 
 
@@ -429,7 +462,14 @@ def build_finger(sw, top, right, thumb: bool):
     j.boss(lambda s: s.rect(x_e, STEM_Y[0], x_e + STEM_X[1], STEM_Y[1]), JAW_Z[0], FOOT_T)
     j.boss(lambda s: s.rect(x_e - JAW_T, STEM_Y[0] + 0.3, x_e, STEM_Y[1] - 0.3), TONGUE_Z,
            JAW_Z[0] - TONGUE_Z)
-    j.cut(lambda s: [s.circle(x_e + dx, JAW_SCREW_Y, M2_CLEAR) for dx in JAW_SCREWS])
+    j.cut(lambda s: [s.circle(x_e + dx, JAW_SCREW_Y, M3_CLEAR) for dx in JAW_SCREWS])
+    # Back ribs (D30), one per finger: from just inside the band up to RIB_TIP_GAP below that
+    # finger's own tip, so each is its own extrusion. They start above the foot (z 25..28), so
+    # the rib over the stem does not touch it.
+    for y0, y1, zt in fingers:
+        yc, rw = (y0 + y1) / 2, RIB_W_THUMB if thumb else RIB_W
+        j.boss(lambda s, a=yc - rw / 2, b=yc + rw / 2: s.rect(x_e, a, x_e + RIB_T, b),
+               BAND_Z - 0.5, (zt - RIB_TIP_GAP) - (BAND_Z - 0.5))
     # Grip grooves across the face (Top Plane = model x, z; through all along y)
     face = x_e - JAW_T
     n = int((top_z - JAW_Z[0] - 7.0) / GROOVE_PITCH)
@@ -573,7 +613,7 @@ def build_all(sw, cover=True):
     leaves out the Gripper Cover (Arm Human has its own); the body's posts are always there."""
     top, right = probe_plane(sw, "Top Plane"), probe_plane(sw, "Right Plane")
     built = {}
-    steps = [("pinion", lambda: build_pinion(sw)), ("rack", lambda: build_rack(sw)),
+    steps = [("pinion", lambda: build_pinion(sw)), ("rack", lambda: build_rack(sw, top)),
              ("fingers", lambda: build_finger(sw, top, right, thumb=False)),
              ("thumb", lambda: build_finger(sw, top, right, thumb=True)),
              ("body", lambda: build_body(sw))]

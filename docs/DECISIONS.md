@@ -591,3 +591,56 @@ to the source part. Siddharth still needs to move those four holes in SolidWorks
 does, re-exporting the STL brings the error straight back - which is why the corrected file is
 named rather than overwriting `Enclosure.STL`, and why the script stays in the repo so the
 correction can be reapplied to a fresh export.
+
+## D30: the gripper's rack and fingers take M3, the gear drops to module 1.25, and both get ribs (2026-12-23, Vyom)
+
+Asked for over the winter break, with the team away from Waterloo and nothing printable until
+term starts. Vyom's call: the already-printed gripper parts have had holes drilled in them, so
+backward compatibility with them is explicitly NOT a constraint - these parts get reprinted.
+
+**M2 -> M3 on everything the rack carries.** Two places took M2 and both moved:
+- the rack-to-finger joint (the finger plate's foot onto the rack's stem), and
+- the rack hold-down screws, which pass through the rack's slot and double as its end stops.
+The servo tab pilots (1.8) and the horn pilots (1.6) stay as they are: those are set by the
+MG90S's own tabs and horn, not by us.
+
+**The gear had to give up radius.** With RACK_BACK at 6.0 the stem was 4.5 mm wide, so an M3
+clearance hole in it would have left 0.5 mm walls. The 2 mm had to come from somewhere, and
+widening the gripper would have meant a new cover and body. Instead the pinion went from module
+1.5 to **module 1.25, still 16 teeth**: pitch radius 12.0 -> 10.0, and RACK_BACK took the 2 mm
+(6.0 -> 8.5), which makes the stem 7.0 wide - 1.775 mm walls around the M3 clearance hole and
+2.25 around the self-tapping pilot. Module 1.25 is the base turntable's module, so it is already
+proven on a 0.4 mm nozzle; the tooth is 1.863 mm thick at the pitch line, about 4.7 extrusion
+widths. The rack addendum went 1.25 -> 1.05 to hold the same 0.84 x M that was chosen to avoid
+undercut at 16 teeth. The gripper's outside size is unchanged: the rack's back face moved out by
+0.19 mm and the cover had 2.2 mm to spare.
+
+Cost of the smaller gear: the servo now turns **109 deg** instead of 91 to drive the full 19 mm
+of rack travel. That is still inside 180, and the 2..40 mm opening is unchanged, so
+`config/arm.yaml` does not move. A smaller pitch radius also means more jaw force per unit of
+servo torque, which is the right direction.
+
+**One M3 where there were two M2.** The old pair sat 3.5 mm apart. Two M3 clearance holes (3.45)
+at that spacing would have merged into a slot, and spreading them far enough apart pushed the
+cover's lid slot past the end of the cover. One M3 carries 5.03 mm2 of stress area against 3.14
+for two M2, and the tongue in its pocket already takes the twist, so this is a stronger joint
+with fewer parts rather than a compromise.
+
+**Ribs.** Each finger and the thumb is a 3 mm plate standing up to 40 mm out of the band, weak in
+bending about Y - the exact direction the grip reaction loads it. Each now has a 2.0 mm rib on its
+BACK face (3.0 wide on the fingers, 4.0 on the thumb), running from just inside the band to 6 mm
+below that finger's own tip. It is on the back so the grip face stays flat and grooved, and it
+stops short of the tip so the fingertip stays slim and no mass lands where the wrist torque
+budget feels it most. The rack's stem got the second rib: a 1.5 x 2.0 fin on the ledge STEM_IN
+leaves, bridging the stem's root to the rack's top face in the x-z plane, which is the plane the
+grip reaction bends the stem in. It sits under the cover lid and outside the lid's slot, so
+neither had to change for it.
+
+**One knock-on.** An M3 hold-down head stands about 0.7 mm taller than the M2 it replaces, so the
+cover lid's underside moved 22.6 -> 23.2. The lid top is then 24.6, still clear of the fingers at
+25.0 - 0.4 mm, which is tight and worth a look on the first print.
+
+**Not verified by print.** Nothing here has been printed or fitted; it is a source change checked
+against the numbers and SolidWorks' own interference check. The pinion, both racks, both jaw
+parts, the body and the cover all need reprinting together - a module 1.25 pinion will not mesh
+with a module 1.5 rack.
