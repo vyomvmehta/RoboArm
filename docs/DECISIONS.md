@@ -226,7 +226,7 @@ The Prusas need SD cards we don't have, so batch B prints on the UltiMaker S5 (C
 | MG90S pocket | **+0.10** snug (+0.25 pops out) | Forearm + Gripper Body 11.9 × 22.8 → **12.0 × 22.9** |
 | 608 seat | **22.2** firm (22.0 too tight to remove, 22.4 drops out) | Upper Arm Ø22.0 → **Ø22.2** |
 | M3 nut pocket | 5.6 prints 5.6 | unchanged (5.6 AF × 4.2) |
-Arm Human rebuilt with these: 0 interferences at the 20 poses, hand clear at 2–40 mm. Print set re-exported to `STL/Arm Human/`; tight-fit plate = `Print Nov 18/UltiMaker plates/Plate 5`. Plain `Arm/` and `Gripper/` STLs in `STL/Arm (plain, not used)/` still have the old sizes. Still to check with hardware: M3 screw through holes 3.0 / 3.2 / 3.4.
+Arm Human rebuilt with these: 0 interferences at the 20 poses, hand clear at 2–40 mm. Print set re-exported to `STL/Arm Human/`; tight-fit plate = `Print Nov 18/UltiMaker plates/Plate 5`. Plain `Arm/` and `Gripper/` STLs in `STL/Arm (plain, not used)/` still have the old sizes. Hardware check (Nov 20): an M3 nut presses into the 5.6 pocket and stays (perfect); an M3 screw passes 3.2 and up and is a snug slide in 3.4, so the 3.45 clearance holes stay. (An M2 is slightly loose in 3.0.)
 
 ## D18: Shoulder bracket for the four-bar (2026-11-10, Vyom built it in SolidWorks; Siddharth checks)
 
@@ -249,7 +249,7 @@ The four-bar needs a layer for the rod as well, so the gap is 13 + 6 (upper arm)
 - **Rod pins:** M3 screws with nylock nuts; Ø7 × 1 mm pads so the rod rubs on a small ring, not a whole face. Snug the nylock, then back off ~¼ turn. 623 bearings would remove the slop later.
 - **Wrist bracket:** disc on the MG90S horn + a plate 20 mm out that the gripper's 2× M3 posts bolt to → wrist axis to grasp point 75 → **arm.yaml l3 70 → 75**.
 - **Checked in SolidWorks:** interference = 0 at home, far reach, near, reaching high, park, wrist −70 to −100 and +50, elbow folded (−145) and nearly straight. Three real problems found and fixed along the way: the forearm's rounded end reached 8 mm further than designed and hit the wrist bracket; the elbow boss reached into the rod's layer and hit the rod with the elbow folded; the wrist bracket + gripper fold into the forearm at −110°, so the **wrist limit is now −95°** (clear at −100). Straight-down picks across the 100–240 mm ring still pass. Wrist bracket volume matches a hand calculation exactly (10,239.8 mm³), which confirms the side holes.
-- **Assembly order:** (1) captive nuts + servos into the shoulder bracket, servos at 1500 µs; (2) crank onto the elbow horn (horn screws from the top, pin screw head underneath) and press it on; centre screw down through the crank's Ø6.5 hole; (3) rod onto the crank pin, nylock on top; (4) upper arm onto the shoulder horn (screws from below), press on, centre screw down the axis; (5) 608 into the upper arm; forearm boss up through the lip, spacer on top, M8 bolt down, nut underneath; (6) rod's other end onto the lever (head on top, nylock underneath); (7) wrist MG90S into the forearm from below (M2 screws), horn + bracket screwed together, pressed on, centre screw through the bracket's Ø5.5 hole; (8) gripper onto the bracket, 2× M3 from behind.
+- **Assembly order:** (1) captive nuts + servos into the shoulder bracket, servos at 1475 µs (corrected from 1500 on 2026-11-24, D28: 1475 is the measured mid-travel, and `config/calibration.yaml` has always said so); (2) crank onto the elbow horn (horn screws from the top, pin screw head underneath) and press it on; centre screw down through the crank's Ø6.5 hole; (3) rod onto the crank pin, nylock on top; (4) upper arm onto the shoulder horn (screws from below), press on, centre screw down the axis; (5) 608 into the upper arm; forearm boss up through the lip, spacer on top, M8 bolt down, nut underneath; (6) rod's other end onto the lever (head on top, nylock underneath); (7) wrist MG90S into the forearm from below (M2 screws), horn + bracket screwed together, pressed on, centre screw through the bracket's Ø5.5 hole; (8) gripper onto the bracket, 2× M3 from behind.
 - **Rough torque split (solid masses, for Vyom/Siddharth to redo properly in TORQUE.md):** arm stretched flat with a 30 g block, both servos act about O. Elbow servo ≈ forearm-side moment about E ≈ 1.7 kg·cm; shoulder ≈ total moment about O − elbow ≈ 3.4 − 1.7 ≈ 1.7 kg·cm, so each is about 18% of the MG996R's rated 9.4. The four-bar splits the load between the two motors.
 
 ### D17 update (2026-11-11): tilting fingers (Vyom: 15° flare, option b = tips in)
@@ -302,7 +302,292 @@ Replaces the tilting, curled mitten fingers (D17 updates Nov 11–12). Nov 15 th
 - **Decided Nov 17 (team):** this is the arm we print, with the flat fingers above. `arm.yaml` wrist limit −95 → **−90** (the Arm Human limit). The plain `Arm/` and `Gripper/` stay as the mechanism reference; their STLs are in `STL/Arm (plain, not used)/`.
 
 ### Full assembly on Siddharth's base (2026-11-17)
-`SolidWorks Parts/Full Assembly/Full Assembly.SLDASM`: Arm Human + flat-finger hand on Siddharth's base (PR #10: his positioned base STEP converted to parts, with his real `Enclosure.SLDPRT` in place of the stand-in box; copies, so this folder works on its own until PR #10 merges). Arm on the lid: shoulder axis 164 above the box bottom = 174.5 above the table (`arm.yaml` shoulder_height).
+`SolidWorks Parts/Full Assembly/Full Assembly.SLDASM`: Arm Human + flat-finger hand on Siddharth's base (PR #10: his positioned base STEP converted to parts, with his real `Enclosure.SLDPRT` in place of the stand-in box; copies, so this folder works on its own until PR #10 merges). Arm on the lid: shoulder axis 164 above the box bottom = 174.5 above the table. That figure includes the 40 mm electronics tier, which is not being printed: on the as-built base the axis is 124 above the box bottom and 134.5 above the table, which is what `arm.yaml` now carries (D28).
 - **Checked in SolidWorks, 20 poses:** every pick and normal pose clears the base; the shoulder caps sit flush on the lid (touching only). Three poses drive the arm into the base: shoulder 60 with the elbow at −130 / −135 (gripper into the lid and tray) and shoulder −20 with the elbow folded (forearm and hand into the tray). All are inside the joint limits, so a host-side **base-clearance rule** refuses them (separate branch, safety/base-clearance).
 - **Base fit issues found (for Siddharth, before printing the box and tray):** the tray's lip corners (R6) don't fit the box's R10 inside corners (~20 mm³ per corner, so the tray won't seat): lip corner radius ≥ 10.4. The box's corner pilot holes sit ~1 mm outside the middle of the wall (~1.25 mm skin outside an M3). Horn + servo tab height in `grap_base_pivot.py` are still guesses (planet gear, servo bridge). No STL of the box yet.
 - **Print set (Nov 18):** `SolidWorks Parts/STL/Arm Human/`, 18 files, Fine, mm: Shoulder Bracket, Shoulder Cap ×2, Upper Arm, Upper Arm Skin, Crank, Rod, Forearm, Forearm Skin, Elbow Spacer, Wrist Bracket, Wrist Cap, Wrist Cuff, Palm Cover, Gripper Body, Pinion, Rack ×2, Fingers, Thumb. ~296 g if solid (normal infill: well under the 300 g batch B budget). Bambu P2S, PLA Basic, default profile (D15). Skins, cuff and palm cover are thin curved shells: check supports in the slicer.
+
+## D24: Disarm parks first; a second press is the emergency stop (2026-11-18, Vyom; PR #15, needs Ishaan + Siddharth to agree)
+
+> **Restored 2026-11-22.** Added by a9d653d on Nov 18 and then dropped by a merge
+> resolution on `cad/arm-shell`, so D24 was cited by `arm/control.py` and
+> `docs/PROTOCOL.md` while the decision itself was missing from this file. The text
+> below is verbatim from a9d653d; nothing has been reworded.
+
+**What:** pressing Disarm makes the laptop ramp the arm to the park pose (normal speed caps, firmware limiter behind it) and only then send `D`. While it is parking the button reads **"Stop now"**: pressing it sends `D` immediately, wherever the arm is. The browser disconnecting also parks first (dead-man rule). If the park move is refused on the way or takes over 15 s, the laptop goes limp where the arm stopped and shows the reason on the page.
+**Why:** `D` makes every servo limp at once; sent mid-reach it drops the arm onto the base or the table. Park is where a limp arm rests, so parking first makes going limp a non-event. But the button exists for the moment a finger is in the way, so an instant stop must stay one press away (Ishaan's review of PR #15).
+**Alternatives:** (a) firmware ramps to park on `D`: needs park as pulses in the sketch, a copy of the laptop's calibration in the hardest place to change it (PR #12 discussion); (b) `D` always instant: simplest, but every normal disarm drops the arm; (c) a separate always-limp button: works too, but two red buttons is easier to get wrong under pressure than one button whose label changes.
+**Protocol:** wire format unchanged; only *when* the laptop sends `D` changed (PROTOCOL.md section 3).
+
+## D25: Aluminium servo horn measured; base print set (2026-11-22, Siddharth measured, Claude applied)
+
+> **Superseded the same day by D26.** The horn Siddharth measured was not the one that goes
+> on the turntable. Its numbers are kept below for the record; do not build from them.
+
+The planet gear's horn pocket was built from guessed numbers (`HORN_LEN 35.0, HORN_W 8.0,
+HORN_HUB_D 13.0, HORN_SCREWS [10.0, 20.0]`). Siddharth put calipers on the real horn, all
+from the hub centre: **27.5** to the end of the horn, screw holes at **20.0** and **24.5**
+(centre to centre), hub **10.5** across.
+
+The arm width falls out of those for free: the outer screw sits on the centre of the rounded
+tip, so the half-width is `27.5 - 24.5 = 3.0` and the arm is **6.0** wide. That also explains
+the "35 x 6" on the datasheet - the 6 was the width, and it had been read as the thickness.
+
+| | guessed | measured |
+|---|---|---|
+| hub pocket radius | 6.80 | **5.55** |
+| arm pocket width | 8.60 | **6.60** |
+| tip reach | 32.80 | **27.80** |
+| screw holes | 10.0, 20.0 | **20.0, 24.5** |
+
+The hub pocket was 2.5 mm oversize on diameter. The hub is where nearly all the drive torque
+crosses from horn to planet gear, so that slop would have gone straight into the box's
+rotation, and the 2.25:1 ratio (D22) multiplies it at the arm. Caught before printing.
+
+`Base/grap_base_pivot.py` here carries the measured constants; PR #10 still has the guesses,
+so expect a conflict in that one file when #10 merges - keep this version. All seven base
+parts rebuild `valid=True` and servo top 66.5 still clears the 70 box height.
+
+Print set: `Print Nov 18/UltiMaker plates/` Plate 6 (planet gear, 4 wheel forks, sun gear),
+Plate 8 (base plate), Plate 9 (lid), Plate 10 (electronics tier). 8/9/10 are each alone on a
+plate because no two of them fit side by side on the 320 mm usable bed.
+
+**Still blocked:** `servo_bridge` is on no plate. Its height rides on `SERVO_TAB_FACE` (10.5,
+a guess) and `HORN_T` (6.0, datasheet not calipers), which set where the horn meets the planet
+gear - a wrong value breaks the mesh. Two more readings close it. Related: the two bridge pilot
+holes sit ~0.5 mm inside `SLOT_R_IN` and clear the arc slots only through the angular gap;
+recheck once `SERVO_SHAFT_OFFSET` is confirmed.
+
+## D26: The horn measured was the wrong horn; hub is 14.0 (2026-11-22, Vyom measured, Claude applied)
+
+There are three aluminium horns in the pack. D25's readings came off one of them; Vyom put
+calipers on **the one that actually goes on the turntable servo** and it is a different part.
+That is the whole explanation for the conflict between Ishaan's Nov 10 record (three holes at
+8 / 20 / 29, Ø3.0) and Siddharth's Nov 21 record (two holes at 20.0 / 24.5) - they were
+measuring different horns, and neither was necessarily this one.
+
+Settled first, because it needs no datum: **the horn has two holes, 5.0 mm apart**, measured
+same-edge to same-edge. Ishaan's three-hole horn would have given gaps of 12 and 9, so
+8/20/29 is not this part.
+
+| | D25 (wrong horn) | D26 (turntable horn) |
+|---|---|---|
+| hub OD | 10.5 | **14.0** |
+| hub pocket radius | 5.55 | **7.30** |
+| screw holes from hub centre | 20.0, 24.5 | **20.0, 25.0** |
+| hub centre to tip | 27.5 | **27.0** |
+| blade width | 6.0 *inferred* | **6.0 measured** (waists to 4.0 mid-blade) |
+| height through the hub | 6.0 *datasheet* | **6.0 measured** |
+| `SERVO_TAB_FACE` | 10.5 *guess* | **9.0** |
+| `SERVO_SHAFT_OFFSET` | 10.0 *guess* | **8.0** |
+| tab hole spacing | 49 x 10 *assumed* | **49 x 10 confirmed** |
+
+**The hub is the part that matters.** D25 moved that pocket from radius 6.80 down to 5.55 and
+called the old value 2.5 mm oversize on diameter. It was the correction that was wrong: the
+hub measures 7.00, so 5.55 is 1.45 mm *undersize* on radius and the horn does not drop in at
+all. The original guess of 13.0 was nearer the truth than the "measurement" that replaced it.
+
+**D25's inference about the arm width was also unsound**, even though the answer came out
+right. 6.0 was derived as `2 x (27.5 - 24.5)`, which assumes the outer screw sits exactly on
+the centre of the tip circle, and rests on the disputed 24.5. The sheet records the horn's
+*height* as 0.6 cm, so the "6" on it is the thickness, not the width. Measuring the blade
+directly gives 6.0 at the hub end and at the tip, waisting to 4.0 in the middle - so a
+straight 6.0-wide pocket touches at the hub and the tip only, which is fine.
+
+**Still unmeasured, and printed around rather than guessed:**
+
+- *Blade thickness.* It sets `POCKET`, the pocket depth. The constraint is one-sided: a pocket
+  shallower than the blade merely engages less, a pocket deeper leaves the horn loose. So
+  `POCKET = 2.0`, at or below every plausible blade (the OEM plastic horn on the sheet is the
+  thinnest thing in the family at 2.0, and aluminium blades are thicker). Not a guess - a
+  bound. `POCKET` feeds `z_horn_bottom` 1:1, so it also sets the bridge height: 2.0 gives a
+  34.5 bridge and 2.50 of headroom under the 70 box, 4.0 would give 32.5 and 4.50. Every value
+  in that range clears, so this cannot fail by fouling the lid. If the blade measures thicker,
+  deepening the pocket is a reprint of the planet gear alone.
+- *Horn hole diameter.* The tap holes in the planet gear stay Ø2.4, right for M3. If the holes
+  turn out to be M4 a Ø2.4 hole can be drilled out; an oversize one cannot be undone.
+
+**Two findings that are design questions, not measurements:**
+
+1. The outer screw at 25.0 lands off the planet gear's top plate - its hole edge reaches 26.2
+   and the plate stops at radius 23.75 - so only the inner screw at 20.0 bites, and the horn's
+   tip overhangs the plate by 4.25 mm. With the hub now 14.0 the hub pocket carries the torque
+   properly in shear, so one screw is probably enough. Making both land means growing the plate
+   to about radius 27, which would then sit over the sun gear with 0.5 mm of clearance. Open.
+2. `SERVO_SHAFT_OFFSET` 10.0 -> 8.0 moved the servo 2 mm (`servo_cx` -22.2 -> -20.2). Good:
+   the bridge pilot foot that sat 0.51 mm inside `SLOT_R_IN` is now 1.92 mm clear. Bad: if the
+   12 floor pilots in `Enclosure.SLDPRT` were placed against the old bridge they are 2 mm out.
+   **Confirmed 2026-11-24 (D29): they are.** The STL does hold all 12 pilots - the earlier
+   "no pilot features at all" reading was wrong - and its four bridge pilots are at the old
+   -22.2 position, 2.0 mm from where the current bridge wants them.
+
+**Print set.** Plate 6 is rebuilt and now holds all seven unprinted mechanism parts in one
+job, 297 x 145 mm: planet gear, servo bridge, 4 wheel forks, sun gear. The servo bridge is on
+a plate for the first time, because `SERVO_TAB_FACE` and `HORN_T` are what had blocked it.
+The Nov 21 Plate 6 is deleted - besides the hub, its wheel forks were upside down with 0.01
+cm2 of flat face on the bed against 3.15 cm2 flipped. Plates 8 and 9 are byte-identical to
+what was committed at 0aa2d40 and can be printed as they are. Plate 10 (electronics tier) is
+withdrawn: the four board hole patterns have never been measured, nothing in the turntable
+test needs the tier, and at 197 cm3 it is the longest print of the set.
+
+All seven parts rebuild `valid=True`.
+
+## D27: Two packed plates for the whole base, four-plate set deleted (2026-11-22, Vyom chose)
+
+All twelve unprinted parts - base plate, lid, servo bridge, planet gear, sun gear, 4 wheel
+forks, 3 elbow spacers - go on **two** plates instead of four. 407 cm3 either way.
+
+| | contents | footprint | plastic | tallest |
+|---|---|---|---|---|
+| Plate 11 | base plate, servo bridge, planet gear, 1 fork, 3 spacers | 305 x 200 | 275 cm3 | 34.5 |
+| Plate 12 | lid, 3 forks, sun gear | 170 x 220 | 132 cm3 | 13.1 |
+
+**Two is a floor, not a preference.** The base plate is 200 x 200 and the lid is 170 x 170.
+Once the base is placed on a 320 mm bed the widest *contiguous* free width left is 120 mm, and
+the lid needs 170 in either orientation because it is square. So one of the two always starts a
+second plate, however the small parts are packed around them.
+
+`make_plates.plate()` could not produce this. It fills the bed in rows, and a row-based layout
+cannot reach the 105 x 230 column beside a 200 mm square part - it was failing the bed-depth
+check at 262 mm. `Print Nov 18/pack_plates.py` is a free-rectangle guillotine packer with
+90-degree rotation and first-fit-decreasing across plates. Verified by parsing the written 3MF
+files back rather than trusting the packer: 12 parts, each present exactly once, no
+bounding-box overlaps, everything inside the bed and sitting on z = 0.
+
+**The accepted risk.** Plate 11 puts the 200 x 200 base plate - the most warp-prone part in the
+project and the most expensive to redo - in a job with six others, so one lifted corner costs
+all seven. The three elbow spacers are 1.5 mm tall and then sit under ~160 further layers of
+nozzle travel. Vyom chose this over the four-plate alternative; the README says to brim it and
+watch the first layers.
+
+**Plates 6 to 9 are deleted**, not kept as an alternative. Every part on them is on 11 or 12,
+so leaving both sets in the folder invited printing something twice - the exact failure the
+packing was meant to avoid. They are recoverable from history at 11341f8 if the plates ever
+need splitting back up.
+
+Plate 10 (electronics tier) remains out of the set and must not be printed: the four board
+mounting-hole patterns have never been measured, so its standoffs and pilots are guesses.
+
+Side effect worth recording: `make_plates.py` had never been committed. It existed only in a
+scratch directory, so no teammate and no other Claude session could regenerate **any** plate in
+that folder, the arm plates included. It and `pack_plates.py` are now in the repo with relative
+paths and run under plain python with no cadquery.
+
+## D28: arm.yaml described a base we are not building; shoulder is 134.5, not 174.5 (2026-11-24, Claude found while writing ASSEMBLY.md, Vyom to confirm)
+
+Two numbers in `config/arm.yaml` silently assumed the 40 mm electronics tray that **is not
+printed and must not be printed** (Plate 10 waits on the four board mounting-hole patterns, D27).
+
+| | was | now | made of |
+|---|---|---|---|
+| `links.shoulder_height` | 174.5 | **134.5** | plate 6 + wheel gap 4.5 + box 70 + lid 4 + 50 to the bracket axis |
+| `base_clearance.plate_top_below_shoulder` | 168.5 | **128.5** | `shoulder_height - 6` |
+
+The second one was wrong in the unsafe direction. `arm/clearance.py` treats the fixed base plate
+as an obstacle at `z <= -plate_top_below_shoulder`, so an over-large value puts the plate further
+below the arm than it really is and lets through poses that reach it. Keep the two in step:
+`plate_top_below_shoulder = shoulder_height - 6`, always.
+
+`lid_below_shoulder: 50` is unaffected and stays. The lid turns with the arm and its distance to
+the shoulder axis is set by the bracket (axis 50.0 above its underside), not by the tray. That is
+also why the joint `limits` and the `park` wrist angle need no revisiting: they came from
+lid-relative CAD checks.
+
+**The cost: one pose.** Of the 20 poses in the Nov 17 SolidWorks check (D23), 19 still clear.
+**"near" (theta1 24, forearm -80, wrist -10) does not.** The palm cover reaches r 100, z -126
+from the shoulder axis, against a plate top now at -128.5 — it fails the 3 mm margin by about
+half a millimetre. `tests/test_clearance.py` records this explicitly rather than hiding it:
+"near" is out of the `CLEAR` list and has its own test asserting both that it is refused at
+128.5 and that it clears at 168.5.
+
+**Do not widen `margin` to get the pose back.** Either fit a 40 mm spacer under the Shoulder
+Bracket, which restores exactly the geometry the CAD check validated, or print the tray once the
+board holes are measured and put both numbers back to 174.5 / 168.5.
+
+Also fixed in the same pass: the assembly note at the bottom of `arm.yaml` said to fit each horn
+with the servo at **1500 µs**. `config/calibration.yaml` has said `center_us: 1475` for every
+joint since it was written, and says "not 1500" in as many words. The note was simply stale, and
+it is the note a person reads while holding a servo. Now 1475.
+
+## D29: the box's four bridge pilots were 2.0 mm out; fixed in the STL before printing (2026-11-24, Claude measured and corrected, Enclosure.SLDPRT still to fix)
+
+D26 left this open as "not confirmable from the `Enclosure.STL` we hold - it shows no pilot
+features at all". That reading was wrong. The STL does carry all 12 floor pilots, and reading
+their positions out of the mesh settles the question: **four of the twelve are 2.0 mm out.**
+
+**How it was measured.** `SolidWorks Parts/STL/Enclosure.STL` is a 5042-triangle binary STL in the
+Enclosure's own SolidWorks frame - Y up, box corner on the origin, so the 170 mm square lies in X-Z
+and the box bottom is at Y 0. Clustering its vertices by Y plane and testing each cluster for
+circularity finds, at **Y = 0.5**, exactly twelve circular profiles of radius 1.25 mm, each 37
+vertices (36 on the rim plus a centre). Y = 0.5 is the blind bottom of a 4.5 mm pilot in a 5 mm
+floor, and 12 x 37 = 444 is the entire vertex count on that plane, so those twelve profiles are
+all of it and nothing else sits there. PILOT_D is 2.5 and PILOT_DEPTH 4.5, which is what r 1.25 at
+Y 0.5 is.
+
+**The eight fork pilots are right.** Their centres sit at radius 55.5 from the box axis, offset
++-13.5 either side of each of the four slot centrelines - `FORK_SCREW_R` 55.5 and `FORK_SCREW_Y`
+13.5 exactly. Use them as drilled.
+
+**The four bridge pilots are not.** `floor_pilots()` puts them at `servo_cx +- 24`, `+-45`, and
+`bridge_part()` uses the same `x0, x1 = servo_cx -+ 32`. The STL's four are at X 38.8 and 86.8 in
+the box frame, Z 40 and 130: a 48 x 90 footprint, which matches, centred on X 62.8. The box centre
+is 85, so the STL's `servo_cx` is **-22.2**.
+
+| `SERVO_SHAFT_OFFSET` | `servo_cx` | bridge pilots, box frame |
+| --- | --- | --- |
+| 10.0 (before Nov 22) | -22.2 | **38.8 / 86.8** - what the STL has |
+| 8.0 (measured Nov 22, D26) | -20.2 | 40.8 / 88.8 - what the bridge needs |
+
+`servo_cx = -centre_dist + SERVO_L / 2 - SERVO_SHAFT_OFFSET` = -32.5 + 20.3 - 8.0 = -20.2 now. So
+the box was drilled against the pre-D26 bridge and the four pilots are **2.0 mm too close to the
+-x wall**. The 2 mm is the whole of the offset change; nothing else moved.
+
+**What to do.** Either Siddharth moves those four pilots +2.0 mm in X in `Enclosure.SLDPRT`, or
+whoever assembles drills four fresh pilots at 40.8 / 88.8 and ignores the originals. The holes are
+2.5 mm blind pilots in a 5 mm floor, 48 mm apart, so a fresh set 2 mm away does not break into the
+old one - it overlaps it, which is worth knowing before drilling: expect the bit to wander into the
+existing hole. Clamp a guide, or print the box again from a corrected part. Do **not** enlarge the
+existing pilots to span both positions; an M3 self-tapper needs full material around it and the
+floor is only 5 thick.
+
+**Not a reason to delay plates 11 and 12.** The bridge itself is correct and on Plate 11; only the
+box's holes were wrong.
+
+### Resolved the same day, because nothing had been printed
+
+The advice above assumed the box existed and the holes would have to be drilled out. Vyom
+confirmed on Nov 24 that **nothing in the base has been printed** - the three of them have done
+every print together, and Siddharth has printed nothing - so the holes could simply be moved
+before anyone printed anything. No drilling, no overlapping pilots, no guide.
+
+`SolidWorks Parts/Print Nov 18/fix_enclosure_pilots.py` translates every vertex within 1.3 mm of
+each of the four pilot axes by +2.0 mm in x, and writes
+`STL/Enclosure corrected (bridge pilots +2mm, D29).STL`. Each pilot is exactly 73 vertices - 36
+on the rim at y 0.5 plus that blind cap's fan centre, 36 on the rim at y 5.0 - so the cylinder
+and its cap move rigidly and only the floor's top face stretches around them. **No triangle is
+added or removed, so watertightness is preserved by construction**, and the nearest vertex
+outside any pilot is 5.77 mm away (6.07 mm in the +x direction) against the 3.25 mm that would
+be needed to fold a triangle over. Facet normals are recomputed from the winding, since the
+stretched floor triangles change plane slightly.
+
+Verified against the original, and the numbers are identical where they should be:
+
+| | original | corrected |
+| --- | --- | --- |
+| triangles | 5042 | 5042 |
+| volume | 265.2573 cm3 | 265.2573 cm3 |
+| watertight | closed, 0 unpaired | closed, 0 unpaired |
+| degenerate triangles | 0 | 0 |
+| smallest triangle | 0.135653 mm2 | 0.135653 mm2 |
+| 8 fork pilots | r 57.1 | unchanged, identical |
+| 4 bridge pilots | x 38.8 / 86.8 | **x 40.8 / 88.8** |
+
+Plate 13 is built from the corrected STL, and the plate was re-checked after the fix: its
+bridge group reads `servo_cx` -20.2, negative, so it is the corrected position and not a
+mirror image.
+
+**`Enclosure.SLDPRT` is still wrong.** This is a mesh correction on a derived file, not a fix
+to the source part. Siddharth still needs to move those four holes in SolidWorks, and until he
+does, re-exporting the STL brings the error straight back - which is why the corrected file is
+named rather than overwriting `Enclosure.STL`, and why the script stays in the repo so the
+correction can be reapplied to a fresh export.
