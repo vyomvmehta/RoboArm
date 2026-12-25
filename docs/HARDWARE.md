@@ -26,17 +26,24 @@ M3 was borrowed from on Nov 13, and it's likely the better bet for small fastene
 Every M2 in the build threads straight into printed plastic, so no M2 nuts and no M2 washers are
 needed at all. Pan head or cheese head — countersunk will not seat in any of these.
 
-- [ ] **20 × M2 × 8 self-tapping** — 10 needed: wrist MG90S into the Forearm (2), Wrist Bracket
-      onto the wrist horn (2), gripper MG90S into the body (2), Pinion onto the gripper horn (2),
-      rack hold-downs (2)
-- [ ] **10 × M2 × 10 self-tapping** — 6 needed: Fingers + Thumb onto the rack stems (4),
-      Gripper Cover onto its two posts (2)
+- [ ] **20 × M2 × 8 self-tapping** — 8 needed: wrist MG90S into the Forearm (2), Wrist Bracket
+      onto the wrist horn (2), gripper MG90S into the body (2), Pinion onto the gripper horn (2)
+- [ ] **10 × M2 × 10 self-tapping** — 2 needed: Gripper Cover onto its two posts (2)
+
+**D30 (2026-12-23) moved the rack's two M2 jobs to M3**: the rack hold-downs and the jaw screws
+are in section 3 below. The M2 that remain are all set by the MG90S's own tabs and horns, so they
+cannot change. The spares are now generous rather than tight — no need to buy more M2.
 
 The spares aren't padding: these are the screws most likely to strip a printed pilot on the
 second attempt.
 
 ## 3. M3 — self-tapping into printed pilots
 
+- [ ] **6 × M3 × 10 self-tapping** — 4 needed (D30, gripper): the two jaw plates onto the rack
+      stems (2, one per jaw — D30 replaced the old pair of M2 with a single M3; D31 dropped the
+      thumb, so both jaws are now the same five-finger plate), rack hold-downs
+      that double as the opening end stops (2). Pan or cheese head; a countersink will not seat.
+      Note these go into Ø2.5 pilots in printed plastic, not into nuts.
 - [ ] **10 × M3 × 6** — 8 needed: servo bridge feet into the box floor (4), base MG996R tab
       holes into the bridge (4)
 - [ ] **10 × M3 × 8** — 8 needed: four wheel forks into the box floor, 2 screws each

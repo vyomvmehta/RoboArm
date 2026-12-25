@@ -11,7 +11,7 @@ encased option (D20). What's different from Arm Encased:
   Wrist Bracket    rounded (one teardrop flange) + Wrist Cap: a round cap over the horn screws
   Wrist Cuff       wraps the bracket plate and the gripper servo, wrist to deck
   Palm Cover       rounded box over the deck, gears and racks; only the jaw stems come through
-  Gripper parts    flat straight fingers + thumb (D21, build_gripper) saved here
+  Gripper parts    five flat straight fingers on each jaw (D21/D31, build_gripper) saved here
   Hand.SLDASM      gripper + cuff + palm cover
 Shoulder caps, crank drum, bracket cable hole and insert holes come from build_arm_encased.py.
 
@@ -204,8 +204,9 @@ def build_forearm_skin(sw, right, top):
 
 
 # ----------------------------------------------------------------------------- wrist + hand
-# Nov 15-16 (team): the hand is the gripper's FLAT, STRAIGHT fingers + thumb (D21; built by
-# build_gripper, saved into Arm Human/). Around them:
+# Nov 15-16 (team): the hand is the gripper's FLAT, STRAIGHT fingers (D21; D31 dropped the thumb,
+# so both jaws carry the same five-finger plate; built by build_gripper, saved into Arm Human/).
+# Around them:
 #   Wrist Bracket  rounded: the flange is one smooth teardrop from the horn disc to the plate
 #   Wrist Cap      a round cap over the horn screws (the visible wrist "bone"); held by a dab of
 #                  glue or a double-sided tape pad, prised off to reach the horn screws

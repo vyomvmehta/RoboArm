@@ -591,3 +591,148 @@ to the source part. Siddharth still needs to move those four holes in SolidWorks
 does, re-exporting the STL brings the error straight back - which is why the corrected file is
 named rather than overwriting `Enclosure.STL`, and why the script stays in the repo so the
 correction can be reapplied to a fresh export.
+
+## D30: the gripper's rack and fingers take M3, the gear drops to module 1.25, and both get ribs (2026-12-23, Vyom)
+
+Asked for over the winter break, with the team away from Waterloo and nothing printable until
+term starts. Vyom's call: the already-printed gripper parts have had holes drilled in them, so
+backward compatibility with them is explicitly NOT a constraint - these parts get reprinted.
+
+**M2 -> M3 on everything the rack carries.** Two places took M2 and both moved:
+- the rack-to-finger joint (the finger plate's foot onto the rack's stem), and
+- the rack hold-down screws, which pass through the rack's slot and double as its end stops.
+The servo tab pilots (1.8) and the horn pilots (1.6) stay as they are: those are set by the
+MG90S's own tabs and horn, not by us.
+
+**The gear had to give up radius.** With RACK_BACK at 6.0 the stem was 4.5 mm wide, so an M3
+clearance hole in it would have left 0.5 mm walls. The 2 mm had to come from somewhere, and
+widening the gripper would have meant a new cover and body. Instead the pinion went from module
+1.5 to **module 1.25, still 16 teeth**: pitch radius 12.0 -> 10.0, and RACK_BACK took the 2 mm
+(6.0 -> 8.5), which makes the stem 7.0 wide - 1.775 mm walls around the M3 clearance hole and
+2.25 around the self-tapping pilot. Module 1.25 is the base turntable's module, so it is already
+proven on a 0.4 mm nozzle; the tooth is 1.863 mm thick at the pitch line, about 4.7 extrusion
+widths. The rack addendum went 1.25 -> 1.05 to hold the same 0.84 x M that was chosen to avoid
+undercut at 16 teeth. The gripper's outside size is unchanged: the rack's back face moved out by
+0.19 mm and the cover had 2.2 mm to spare.
+
+Cost of the smaller gear: the servo now turns **109 deg** instead of 91 to drive the full 19 mm
+of rack travel. That is still inside 180, and the 2..40 mm opening is unchanged, so
+`config/arm.yaml` does not move. A smaller pitch radius also means more jaw force per unit of
+servo torque, which is the right direction.
+
+**One M3 where there were two M2.** The old pair sat 3.5 mm apart. Two M3 clearance holes (3.45)
+at that spacing would have merged into a slot, and spreading them far enough apart pushed the
+cover's lid slot past the end of the cover. One M3 carries 5.03 mm2 of stress area against 3.14
+for two M2, and the tongue in its pocket already takes the twist, so this is a stronger joint
+with fewer parts rather than a compromise.
+
+**Ribs.** Each finger and the thumb is a 3 mm plate standing up to 40 mm out of the band, weak in
+bending about Y - the exact direction the grip reaction loads it. Each now has a 2.0 mm rib on its
+BACK face (3.0 wide on the fingers, 4.0 on the thumb), running from just inside the band to 6 mm
+below that finger's own tip. It is on the back so the grip face stays flat and grooved, and it
+stops short of the tip so the fingertip stays slim and no mass lands where the wrist torque
+budget feels it most. The rack's stem got the second rib: a 1.5 x 2.0 fin on the ledge STEM_IN
+leaves, bridging the stem's root to the rack's top face in the x-z plane, which is the plane the
+grip reaction bends the stem in. It sits under the cover lid and outside the lid's slot, so
+neither had to change for it.
+
+**The knock-on, and the mistake it caught.** An M3 hold-down head stands about 0.7 mm taller than
+the M2 it replaces, and the old lid at 22.6 left it only 0.1 mm. The first attempt raised the lid
+to 23.2 - which broke the build. Arm Human's Palm Cover is cut off at the lid's top face
+(`build_arm_human.py` line 249) and its own top section is at 24.4, so 23.2 + 1.2 made that cut
+degenerate and the Palm Cover failed to build outright. COVER_LID_Z is shared by the Gripper
+Cover, the Palm Cover and the Wrist Cuff, so it is the wrong thing to move. The head is recessed
+into the rack instead: a 5.8 x 1.0 counterbore along the hold-down slot drops it to about 21.5,
+which is 1.1 mm under the lid where the M2 had 0.1, and leaves every part built on COVER_LID_Z
+untouched.
+
+**Found while checking it: the Full Assembly's gripper had been suppressed.** All six components
+(body, pinion, both racks, fingers, thumb) were switched off in Full Assembly.SLDASM, which is why
+the arm had always rendered ending in a blank palm and why no interference check had ever covered
+the hand. They are resolved now. Two cautions for anyone doing this again: a suppressed component
+reports the path it was last saved with, not the file it would load (ours reported Full Assembly/
+while resolving to Arm Human/), and selection only applies to the ACTIVE document, so
+`EditUnsuppress2` silently does nothing unless `ActivateDoc3` was called first.
+
+**Verified after the fix.** `build_gripper.py` on its own: 0 interferences at all six openings.
+`build_arm_human.py --hand` (gripper + Wrist Cuff + Palm Cover -> Hand.SLDASM): 0 at all six.
+Full Assembly with the hand resolved: 17 interferences, none of them involving the hand - all 17
+are pre-existing base problems, led by Base box vs Enclosure at 265 cm3, which is the stand-in box
+and the real printed box occupying the same space. That duplicate is not D30's and is still open.
+
+**Not verified by print.** Nothing here has been printed or fitted; it is a source change checked
+against the numbers and SolidWorks' own interference check. The pinion, both racks, both jaw
+parts, the body and the cover all need reprinting together - a module 1.25 pinion will not mesh
+with a module 1.5 rack.
+## D31: the thumb goes, both jaws take five fingers, and the ribs come off (2026-12-23, Vyom)
+
+D30 gave the fingers and the thumb back ribs. Measuring what those ribs were worth turned up a
+better change: **the thumb was both the weak member and the reason the gripper barely gripped.**
+
+The thumb was 14 mm wide and sat at y -7..+7, so it only ever overlapped the middle and ring
+fingers. The real contact width was **12.5 mm of a 40 mm jaw** - the index and little fingers
+closed on nothing at all. It also carried the reaction of all four fingers on one plate: 10.5 MPa
+at the root and 0.49 mm at the tip, about double any finger, which is what the rib was really for.
+
+So the thumb is gone and **both racks now carry the same five-finger plate**, 5 x 6.8 mm with
+4 x 1.5 mm gaps across the same 40 mm span. Contact width goes to **34 mm, 2.7x what it was**.
+
+The set is symmetric about y = 0 and so are the tip heights (60 / 63 / 65 / 63 / 60, a symmetric
+arch with the centre finger longest), so the 180 deg turn that makes jaw B out of jaw A lands
+every finger exactly opposite its twin, tip height included. One file, printed twice: the gripper
+drops from six distinct printed parts to five.
+
+**The ribs and the rack's stem fin come off with it.** Five fingers a side split the stall
+reaction five ways - 1.77 N each instead of 2.21 N - and the narrower 6.8 mm section cancels the
+lighter load exactly, so peak finger stress is **5.54 MPa either way**, a tenth of PLA. The one
+member that was twice that is the member we deleted. Equal-length twins also deflect equally, so
+the two faces stay parallel without any stiffening, and the stem root was never close at 1.4 MPa.
+
+Hardware is unchanged: still 4 x M3 x 10 self-tapping (one per jaw plate, two rack hold-downs).
+
+| check | before (D30) | after (D31) |
+| --- | ---: | ---: |
+| contact width | 12.5 mm | **34.0 mm** |
+| worst root stress at stall | 10.5 MPa (thumb) | **5.54 MPa** |
+| worst tip deflection | 0.49 mm (thumb) | **0.42 mm** |
+| distinct printed parts | 6 | **5** |
+| whole arm | 1570.49 g | **1571.71 g** |
+
+Verified: gripper alone **0 interferences at all six openings** (2, 6, 12, 20, 30, 40 mm),
+including fully closed where the two combs now meet face to face; `build_arm_human.py --hand`
+**0 at all six**; Full Assembly **0 involving the hand** (the 17 that remain are the pre-existing
+`Base box` vs `Enclosure` duplicate, below); **121 tests pass**. `config/arm.yaml` needs no edit -
+the opening is still 2..40 mm.
+
+### Three SolidWorks traps this turned up, all now handled in the scripts
+
+1. **Two documents of the same name cannot both be open.** `Gripper/`, `Arm Human/` and
+   `Full Assembly/` all held parts called "Gripper Body" and so on. An assembly opened while
+   another folder's copy was open silently bound to that copy - which is why a save would fail
+   with "could not save", and why the hand came back with parts suppressed. `close_ours` now
+   matches on the file NAME in any folder and closes assemblies first, since a part held open by
+   an assembly will not close.
+2. **`Full Assembly/` held its own copies of the gripper parts and nothing referenced them.** The
+   hand has always come through the `Hand-1` subassembly from `Arm Human/`. Those six copies plus
+   a `Gripper.SLDASM` existed only to hijack name resolution, and did so twice. Deleted.
+   `update_full_assembly.py` no longer writes them; it re-seats the hand instead.
+3. **View, selection and image saves act on the ACTIVE document, not the object you call them
+   on.** Inserting `Hand.SLDASM` leaves the hand active, so the arm's "preview" came out as a
+   picture of the hand, saved under the arm's filename. `activate()` now runs before any of it.
+
+Re-seating is itself a standing requirement: `build_arm_human.py` rebuilds `Hand.SLDASM` as a
+brand new document, so its internal id changes and the Full Assembly's stored reference goes
+dead - the component returns suppressed in state 5, and neither `EditUnsuppress2` nor
+`SetSuppression2` revives it. Delete the component and insert the file again at the same
+transform. `update_full_assembly.py` does this every run and then asserts that all nine hand
+components resolve from `Arm Human/`.
+
+**Still open, and not D31's:** `Base box` overlaps `Enclosure` by 265 124 mm3 in the Full
+Assembly - the stand-in box and the real printed box in the same place. The other 16 are 0.06 mm3
+touching-face noise between the box and the forks.
+
+**Not verified by print.** Nothing here has been printed or fitted. The pinion, both racks, both
+jaw plates, the body and the cover still all need reprinting together (D30's module 1.25), and
+the jaw plate is now one file printed twice. `SolidWorks Parts/Print Nov 18/make_plates.py` still
+names a "Gripper Thumb" on its plate 2; it is a record of a print that happened, so it is left
+as it was.
